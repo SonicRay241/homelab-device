@@ -1,0 +1,15 @@
+meta {
+  name: tailscale health check
+  type: http
+  seq: 2
+}
+
+get {
+  url: http://localhost:3000/health-check/tailscale
+  body: none
+  auth: inherit
+}
+
+settings {
+  encodeUrl: true
+}

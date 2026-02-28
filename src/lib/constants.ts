@@ -1,0 +1,1 @@
+export const PAGE_404 = Bun.file("./src/pages/404.html")

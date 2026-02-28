@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Homelab</title>
+
+    <!-- Preloading for better navigation -->
+    <link rel="preload" href="/assets/css/main.css" as="style" />
+
+    <!-- Main Imports -->
+    <link rel="stylesheet" href="/assets/css/main.css">
+    <script src="/assets/js/main.js"></script>
+    <script src="/assets/js/router.js"></script>
+    <script src="/assets/js/utils.js"></script>
+
+    <script defer src="/components/main-content/main-content.js"></script>
+    <script defer src="/components/navbar/navbar.js"></script>
+</head>
+
+<body>
+    <div id="loading-overlay">
+        <noscript>
+            <p>You must enable javascript to view this page.</p>
+        </noscript>
+    </div>
+
+    <div id="loading-bar"></div>
+
+    <navbar-menu id="navbar"></navbar-menu>
+    <main-content id="content">
+        <div class="not-found">
+            <h1>404</h1>
+            <p>Page not found</p>
+        </div>
+    </main-content>
+</body>
+
+</html>

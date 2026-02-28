@@ -1,0 +1,13 @@
+@import url("/assets/css/main.css");
+
+.center-content {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    padding: 0 1rem;
+}
+
+.content {
+    width: 100%;
+    max-width: calc(var(--screen-xl) - 2rem);
+}

@@ -1,0 +1,9 @@
+{
+  "version": "1",
+  "name": "wol-bun",
+  "type": "collection",
+  "ignore": [
+    "node_modules",
+    ".git"
+  ]
+}

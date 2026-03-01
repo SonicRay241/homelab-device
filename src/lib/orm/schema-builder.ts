@@ -1,46 +1,28 @@
-export type ColumnType =
-    | "INTEGER"
-    | "TEXT"
-    | "REAL"
-    | "BLOB";
-
-export interface ColumnOptions {
+export type ColumnDef<T> = {
+    sqlType: string;
+    tsType: T;
     primaryKey?: boolean;
-    autoIncrement?: boolean;
     unique?: boolean;
     notNull?: boolean;
-    default?: string | number;
-}
+    autoIncrement?: boolean;
+};
 
-export interface ColumnDef {
-    type: ColumnType;
-    options?: ColumnOptions;
-}
-
-export function defineTable(
-    columns: Record<string, ColumnDef>
-) {
+export function defineTable<
+    T extends Record<string, ColumnDef<any>>
+>(columns: T) {
     return { columns };
 }
 
 export const t = {
-    integer: (options?: ColumnOptions): ColumnDef => ({
-        type: "INTEGER",
-        options,
-    }),
+    integer: (options?: Partial<ColumnDef<number>>) =>
+        ({ sqlType: "INTEGER", ...options } as ColumnDef<number>),
 
-    text: (options?: ColumnOptions): ColumnDef => ({
-        type: "TEXT",
-        options,
-    }),
+    text: (options?: Partial<ColumnDef<string>>) =>
+        ({ sqlType: "TEXT", ...options } as ColumnDef<string>),
 
-    real: (options?: ColumnOptions): ColumnDef => ({
-        type: "REAL",
-        options,
-    }),
+    real: (options?: Partial<ColumnDef<number>>) =>
+        ({ sqlType: "REAL", ...options } as ColumnDef<number>),
 
-    blob: (options?: ColumnOptions): ColumnDef => ({
-        type: "BLOB",
-        options,
-    }),
+    blob: (options?: Partial<ColumnDef<Uint8Array>>) =>
+        ({ sqlType: "BLOB", ...options } as ColumnDef<Uint8Array>),
 };

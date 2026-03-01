@@ -51,8 +51,6 @@ async function routerNavigate(event = null) {
         navbar.handleToggle()
     }
 
-    console.log(url)
-
     if (event && window.location.href == url) return
 
     if (event) history.pushState({}, "", url)
@@ -117,6 +115,9 @@ async function routerNavigate(event = null) {
             if (el.tagName.includes('-')) {
                 usedTags.add(el.tagName.toLowerCase());
             }
+            else if (el instanceof HTMLLinkElement && el.rel === "stylesheet") {
+                cssPaths.add(el.href)
+            }
         });
 
         Array.from(usedTags).forEach(tag => {
@@ -135,6 +136,8 @@ async function routerNavigate(event = null) {
                 link.onerror = resolve;
                 if (!document.querySelector(`link[rel="stylesheet"][href="${href}"]`)) {
                     document.head.appendChild(link);
+                } else {
+                    resolve()
                 }
             });
         });

@@ -1,40 +1,77 @@
-import type { Database } from "bun:sqlite";
 import type {
     InferSchema,
-    Where,
-    Insert,
-    Update,
-} from "./types";
+    OrderBy,
+    Where
+} from "./orm-types";
 
 export function createORM<
     S extends Record<string, any>
->(db: Database, schema: S) {
-
+>(db: any) {
     type Tables = InferSchema<S>;
 
-    function buildWhere(
-        where?: Record<string, any>
-    ) {
-        if (!where || Object.keys(where).length === 0)
+    function buildWhere(where?: Record<string, any>) {
+        if (!where)
             return { clause: "", values: [] };
 
-        const keys = Object.keys(where);
+        const parts: string[] = [];
+        const values: any[] = [];
+
+        for (const [key, val] of Object.entries(where)) {
+
+            // simple equality
+            if (
+                typeof val !== "object" ||
+                val === null
+            ) {
+                parts.push(`"${key}" = ?`);
+                values.push(val);
+                continue;
+            }
+
+            const [op, v] =
+                Object.entries(val)[0];
+
+            const map: Record<string, string> = {
+                eq: "=",
+                gt: ">",
+                gte: ">=",
+                lt: "<",
+                lte: "<=",
+                neq: "!=",
+            };
+
+            parts.push(`"${key}" ${map[op]} ?`);
+            values.push(v);
+        }
 
         return {
             clause:
-                "WHERE " +
-                keys.map(k => `"${k}" = ?`).join(" AND "),
-            values: keys.map(k => where[k]),
+                parts.length
+                    ? "WHERE " + parts.join(" AND ")
+                    : "",
+            values,
         };
     }
 
+    function buildOrder(
+        order?: {
+            column: string;
+            direction?: "asc" | "desc";
+        }
+    ) {
+        if (!order) return "";
+
+        const dir =
+            (order.direction ?? "asc").toUpperCase();
+
+        return `ORDER BY "${order.column}" ${dir}`;
+    }
+
     return {
-        // =====================
-        // INSERT
-        // =====================
+
         insert<K extends keyof Tables>(
             table: K,
-            data: Insert<Tables[K]>
+            data: Partial<Tables[K]>
         ) {
             const keys = Object.keys(data);
 
@@ -43,109 +80,93 @@ export function createORM<
                 (${keys.map(k => `"${k}"`).join(",")})
                 VALUES (${keys.map(() => "?").join(",")})
             `;
-
             db.query(sql).run(
                 ...keys.map(k => (data as any)[k])
             );
         },
 
-        // =====================
-        // FIND MANY
-        // =====================
         findMany<K extends keyof Tables>(
             table: K,
-            options?: {
+            opts?: {
                 where?: Where<Tables[K]>;
                 limit?: number;
+                orderBy?: OrderBy<Tables[K]>;
             }
         ): Tables[K][] {
 
-            const { clause, values } =
-                buildWhere(options?.where);
+            const w =
+                buildWhere(opts?.where);
 
-            const limit =
-                options?.limit
-                    ? `LIMIT ${options.limit}`
-                    : "";
+            const order = buildOrder(
+                opts?.orderBy as any
+            );
 
             const sql = `
                 SELECT * FROM "${String(table)}"
-                ${clause}
-                ${limit}
+                ${w.clause}
+                ${order}
+                ${opts?.limit ? `LIMIT ${opts.limit}` : ""}
             `;
 
-            return db.query(sql).all(
-                ...values
-            ) as Tables[K][];
+            return db.query(sql)
+                .all(...w.values);
         },
 
-        // =====================
-        // FIND ONE
-        // =====================
         findOne<K extends keyof Tables>(
             table: K,
-            where: Where<Tables[K]>
+            where: Where<Tables[K]>,
+            opts?: {
+                orderBy?: OrderBy<Tables[K]>;
+            }
         ): Tables[K] | null {
-
             const result = this.findMany(
                 table,
-                { where, limit: 1 }
+                { where, limit: 1, ...opts }
             );
 
             return result[0] ?? null;
         },
 
-        // =====================
-        // UPDATE
-        // =====================
         update<K extends keyof Tables>(
             table: K,
             opts: {
                 where: Where<Tables[K]>;
-                data: Update<Tables[K]>;
+                data: Partial<Tables[K]>;
             }
         ) {
-            const keys = Object.keys(opts.data);
 
-            const setClause =
-                keys
-                    .map(k => `"${k}" = ?`)
-                    .join(", ");
+            const keys =
+                Object.keys(opts.data);
 
-            const where =
+            const set =
+                keys.map(k => `"${k}"=?`)
+                    .join(",");
+
+            const w =
                 buildWhere(opts.where);
 
-            const sql = `
+            db.query(`
                 UPDATE "${String(table)}"
-                SET ${setClause}
-                ${where.clause}
-            `;
-
-            db.query(sql).run(
-                ...keys.map(k =>
-                    (opts.data as any)[k]
+                SET ${set}
+                ${w.clause}
+            `).run(
+                ...keys.map(
+                    k => (opts.data as any)[k]
                 ),
-                ...where.values
+                ...w.values
             );
         },
 
-        // =====================
-        // DELETE
-        // =====================
         delete<K extends keyof Tables>(
             table: K,
             where: Where<Tables[K]>
         ) {
             const w = buildWhere(where);
 
-            const sql = `
+            db.query(`
                 DELETE FROM "${String(table)}"
                 ${w.clause}
-            `;
-
-            db.query(sql).run(
-                ...w.values
-            );
-        },
+            `).run(...w.values);
+        }
     };
 }

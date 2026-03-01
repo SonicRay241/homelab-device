@@ -1,15 +1,13 @@
 import type { Database } from "bun:sqlite";
 import log from "../logger";
+import type { ColumnDef } from "./schema-builder";
 
 export type Schema = Record<
     string,
     {
         columns: Record<
             string,
-            {
-                type: string;
-                options?: any;
-            }
+            ColumnDef<any>
         >;
     }
 >;

@@ -14,6 +14,8 @@ class MainContent extends HTMLElement {
         // Shadow DOM
         const shadow = this.attachShadow({ mode: "open" })
         shadow.append(template.content.cloneNode(true))
+
+        addGlobalStylesToShadowRoot(this.shadowRoot)
     }
 }
 

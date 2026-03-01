@@ -1,0 +1,35 @@
+@import url("/assets/css/main.css");
+
+.progress {
+    --value: 0;
+    /* percentage */
+    --bar-width: 0.125rem;
+    --gap: 0.25rem;
+    --height: 1.5rem;
+
+    width: 100%;
+    height: var(--height);
+    background:
+        repeating-linear-gradient(to right,
+            var(--muted) 0 var(--bar-width),
+            transparent var(--bar-width) calc(var(--bar-width) + var(--gap)));
+
+    position: relative;
+    overflow: hidden;
+}
+
+/* filled bars */
+.progress::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+
+    width: calc(var(--value) * 1%);
+
+    background:
+        repeating-linear-gradient(to right,
+            var(--primary) 0 var(--bar-width),
+            transparent var(--bar-width) calc(var(--bar-width) + var(--gap)));
+
+    transition: all 200ms ease;
+}

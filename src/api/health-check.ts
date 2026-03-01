@@ -1,5 +1,5 @@
 import { orm } from "../..";
-import { pingOnce, tailscaleConnected } from "../lib/utils";
+import { pingOnce, tailscaleConnected } from "../lib/analytics";
 
 export async function tailscaleHealthCheck() {
     return new Response(

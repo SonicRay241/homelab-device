@@ -1,5 +1,7 @@
 import log, { withLogging } from "./src/lib/logger";
-import { getFile, getUsage, safeBunFileResponse } from "./src/lib/utils";
+import { Database } from "bun:sqlite"
+import { safeBunFileResponse } from "./src/lib/utils";
+import { getFile, getUsage, lastUsage, startUsagePolling } from "./src/lib/analytics"
 import { PAGE_404 } from "./src/lib/constants";
 import { initDB } from "./src/lib/db";
 import { defineTable, t } from "./src/lib/orm/schema-builder";
@@ -8,12 +10,18 @@ import { getDeviceStatus, tailscaleHealthCheck } from "./src/api/health-check";
 
 export const orm = initDB({
   devices: defineTable({
-    id: t.integer({ primaryKey: true, autoIncrement: true }),
+    id: t.text({ primaryKey: true }),
     name: t.text({ notNull: true }),
     ip: t.text({ notNull: true }),
     macAddress: t.text(),
+  }),
+  usage: defineTable({
+    timestamp: t.integer({ primaryKey: true, notNull: true }),
+    cpu: t.real({ notNull: true }),
+    memory: t.real({ notNull: true }),
+    swap: t.real({ notNull: true }),
   })
-})
+}, new Database("db.sqlite"))
 
 const PORT = 3000;
 
@@ -26,14 +34,14 @@ Bun.serve({
     "/wol": withLogging(() => safeBunFileResponse("./src/pages/wol.html", PAGE_404)),
     "/proxy": withLogging(() => safeBunFileResponse("./src/pages/proxy.html", PAGE_404)),
 
-    "/wake/:deviceId": {
+    "/api/wake/:deviceId": {
       POST: withLogging(req => wakeDevice(+req.params.deviceId))
     },
 
-    "/health-check/tailscale": withLogging(tailscaleHealthCheck),
-    "/health-check/ip/:deviceId": withLogging(async req => getDeviceStatus(+req.params.deviceId)),
+    "/api/health-check/tailscale": withLogging(tailscaleHealthCheck),
+    "/api/health-check/id/:deviceId": withLogging(async req => getDeviceStatus(+req.params.deviceId)),
 
-    "/usage": withLogging(async () => new Response(JSON.stringify(await getUsage()))),
+    "/api/usage": withLogging(async () => new Response(JSON.stringify(lastUsage))),
 
     "/favicon.ico": () => safeBunFileResponse(`./src/assets/favicon.ico`),
 
@@ -45,3 +53,4 @@ Bun.serve({
 });
 
 log(`Server running on http://localhost:${PORT}`);
+startUsagePolling(orm)

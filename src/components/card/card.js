@@ -29,6 +29,7 @@ class CardContent extends HTMLElement {
         // Shadow DOM
         const shadow = this.attachShadow({ mode: "open" })
         shadow.append(template.content.cloneNode(true))
+        addGlobalStylesToShadowRoot(this.shadowRoot)
     }
 }
 
@@ -43,9 +44,11 @@ class CardFooter extends HTMLElement {
             </div>
         `
 
+
         // Shadow DOM
         const shadow = this.attachShadow({ mode: "open" })
         shadow.append(template.content.cloneNode(true))
+        addGlobalStylesToShadowRoot(this.shadowRoot)
     }
 }
 

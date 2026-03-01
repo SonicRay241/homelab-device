@@ -24,6 +24,8 @@ class Navbar extends HTMLElement {
         // Shadow DOM
         const shadow = this.attachShadow({ mode: "open" })
         shadow.append(template.content.cloneNode(true))
+
+        addGlobalStylesToShadowRoot(this.shadowRoot)
     }
 
     connectedCallback() {
@@ -105,6 +107,8 @@ class NavbarLinks extends HTMLElement {
         // Shadow DOM
         const shadow = this.attachShadow({ mode: "open" })
         shadow.append(template.content.cloneNode(true))
+
+        addGlobalStylesToShadowRoot(this.shadowRoot)
     }
 
     static get observedAttributes() {

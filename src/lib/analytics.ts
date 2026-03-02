@@ -1,5 +1,6 @@
 import { $ } from "bun";
 import { safeBunFileResponse } from "./utils";
+import log from "./logger";
 
 export async function tailscaleConnected() {
     const status = await $`tailscale status --json | jq -r .BackendState`.text()
@@ -114,6 +115,11 @@ export async function startUsagePolling(orm: {
         [x: string]: any;
     }>): void;
 }, interval = 5000) {
+    if (process.platform !== "linux") {
+        log("Usage polling is only supported on Linux. Skipping.");
+        return;
+    }
+
     while (true) {
         const usage = await getUsage()
 

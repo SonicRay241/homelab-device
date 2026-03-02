@@ -61,6 +61,42 @@ function getGlobalStyleSheets() {
     return globalSheets;
 }
 
+const loadedCssContent = new Map();
+
+async function fetchCssContent(href) {
+    if (loadedCssContent.has(href)) {
+        // console.log(`Cache hit for ${href}`);
+        return Promise.resolve(loadedCssContent.get(href));
+    }
+
+    return fetch(href)
+        .then(response => {
+            if (!response.ok) {
+                throw new Error(`Network response was not ok for ${href}`);
+            }
+            return response.text();
+        })
+        .then(css => {
+            loadedCssContent.set(href, css);
+            return css;
+        });
+}
+
+function loadCss(href) {
+    return new Promise((resolve, reject) => {
+        const style = document.createElement("style");
+        style.onload = () => resolve();
+        style.onerror = () => reject(new Error(`Failed to load CSS: ${href}`));
+
+        fetchCssContent(href)
+            .then(css => {
+                style.textContent = css;
+                resolve(style);
+            })
+            .catch(error => reject(error));
+    });
+}
+
 function addGlobalStylesToShadowRoot(shadowRoot) {
     shadowRoot.adoptedStyleSheets.push(
         ...getGlobalStyleSheets()

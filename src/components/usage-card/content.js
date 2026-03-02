@@ -3,7 +3,7 @@ class UsageCard extends HTMLElement {
         super()
 
         const template = html`
-            <link rel="stylesheet" href="/components/usage-card/content.css">
+            <!-- <link rel="stylesheet" href="/components/usage-card/content.css"> -->
             <div class="usage-container">
                 <div class="usage-header">
                     <div class="icon-container">
@@ -60,6 +60,10 @@ class UsageCard extends HTMLElement {
     }
 
     connectedCallback() {
+        loadCss("/components/usage-card/content.css").then(style => {
+            this.shadowRoot.appendChild(style)
+        })
+
         this.cpuUsage = this.shadowRoot.getElementById("cpu-usage")
         this.cpuUsageBar = this.shadowRoot.getElementById("cpu-usage-bar")
         this.memoryUsage = this.shadowRoot.getElementById("memory-usage")

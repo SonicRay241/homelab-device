@@ -14,9 +14,15 @@ class Navbar extends HTMLElement {
                 <div class="navbar-content" id="navbar-links">
                     <div id="navbar-indicator"></div>
                     <div id="navbar-gap"></div>
-                    <navbar-link href="/dashboard" text="Dashboard"></navbar-link>
-                    <navbar-link href="/wol" text="Wake on LAN"></navbar-link>
-                    <navbar-link href="/proxy" text="Proxy"></navbar-link>
+                    <navbar-link href="/dashboard" text="Dashboard">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-gauge-icon lucide-gauge"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg>
+                    </navbar-link>
+                    <navbar-link href="/wol" text="Wake on LAN">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-ethernet-port-icon lucide-ethernet-port"><path d="m15 20 3-3h2a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h2l3 3z"/><path d="M6 8v1"/><path d="M10 8v1"/><path d="M14 8v1"/><path d="M18 8v1"/></svg>
+                    </navbar-link>
+                    <navbar-link href="/proxy" text="Proxy">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-waypoints-icon lucide-waypoints"><path d="m10.586 5.414-5.172 5.172"/><path d="m18.586 13.414-5.172 5.172"/><path d="M6 12h12"/><circle cx="12" cy="20" r="2"/><circle cx="12" cy="4" r="2"/><circle cx="20" cy="12" r="2"/><circle cx="4" cy="12" r="2"/></svg>
+                    </navbar-link>
                 </div>
             </div>
         `
@@ -101,6 +107,8 @@ class NavbarLinks extends HTMLElement {
         const template = html`
             <link rel="stylesheet" href="/components/navbar/navbar.css">
             <a class="navbar-link" onclick="routerNavigate(event)" id="link">
+                <slot></slot>
+                <p id="text"></p>
             </a>
         `
 
@@ -112,13 +120,14 @@ class NavbarLinks extends HTMLElement {
     }
 
     static get observedAttributes() {
-        return ["href", "text"];
+        return ["href", "text",];
     }
 
     connectedCallback() {
         this.anchor = this.shadowRoot.getElementById("link");
+        this.textElement = this.shadowRoot.getElementById("text");
         this.anchor.href = this.getAttribute("href");
-        this.anchor.innerHTML = this.getAttribute("text")
+        this.textElement.innerHTML = this.getAttribute("text")
 
         this.onPathChange()
         window.addEventListener("spa:load", this.onPathChange.bind(this))
@@ -135,6 +144,11 @@ class NavbarLinks extends HTMLElement {
 
     onMouseEnter() {
         this.anchor.style.color = "var(--foreground)"
+        const preloadCss = preloads[this.getAttribute("href")]
+
+        preloadCss.forEach(url => {
+            loadCss(url)
+        });
     }
 
     onMouseLeave() {

@@ -16,6 +16,10 @@ class ProgressBar extends HTMLElement {
 
     connectedCallback() {
         this.bar = this.shadowRoot.getElementById("bar")
+
+        loadCss("/components/progress-bar/bar.css").then(style => {
+            this.shadowRoot.appendChild(style)
+        })
     }
 
     setValue(value) {

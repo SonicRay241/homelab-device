@@ -31,6 +31,23 @@ const loader = {
     }
 };
 
+async function preloadPage(target, page) {
+    const temp = document.createElement("div");
+    temp.style.position = "absolute";
+    temp.style.visibility = "hidden";
+    temp.style.pointerEvents = "none";
+
+    temp.innerHTML = page;
+    document.body.appendChild(temp);
+
+    await Promise.all(
+        [...temp.querySelectorAll(":not(:defined)")]
+            .map(el => customElements.whenDefined(el.localName))
+    );
+
+    target.innerHTML = temp.innerHTML;
+    temp.remove();
+}
 /**
  * 
  * @param {MouseEvent | null} event 
@@ -64,6 +81,10 @@ async function routerNavigate(event = null) {
         const layout = document.getElementById(layoutTarget)
         layout.innerHTML = cachedPage
         window.dispatchEvent(new Event("spa:load"));
+
+        // preloadPage(layout, cachedPage).then(() => {
+        //     window.dispatchEvent(new Event("spa:load"));
+        // })
 
         return
     }
@@ -170,6 +191,7 @@ function collectCssPaths(tag, seen = new Set()) {
     if (!ctor) return paths;
 
     if (ctor.cssPath) {
+        // console.log(`Collecting CSS for ${tag}: ${ctor.cssPath}`);
         paths.push(ctor.cssPath);
     }
 

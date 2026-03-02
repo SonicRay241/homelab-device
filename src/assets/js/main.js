@@ -1,6 +1,16 @@
 function closeLoadingOverlay() {
-    const loadingOverlay = document.getElementById("loading-overlay")
-    loadingOverlay.classList.add("overlay-close")
+    const preloadCss = preloads[window.location.pathname]
+    const promises = preloadCss.map(url => loadCss(url));
+
+    Promise.all(promises)
+        .then(() => {
+            const loadingOverlay = document.getElementById("loading-overlay")
+            loadingOverlay.classList.add("overlay-close")
+        })
+        .catch(() => {
+            const loadingOverlay = document.getElementById("loading-overlay")
+            loadingOverlay.classList.add("overlay-close")
+        })
 }
 
 function initLoader() {

@@ -1,9 +1,11 @@
-import { orm } from "../..";
+import { orm } from "../db/schema";
 import { wake } from "../lib/wol";
 
 export function wakeDevice(deviceId: number) {
     const row = orm.findOne("devices", {
-        id: deviceId
+        where: {
+            id: deviceId
+        }
     });
 
     if (!row) {

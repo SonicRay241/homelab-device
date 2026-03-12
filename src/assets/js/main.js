@@ -6,11 +6,13 @@ function closeLoadingOverlay() {
         .then(() => {
             const loadingOverlay = document.getElementById("loading-overlay")
             loadingOverlay.classList.add("overlay-close")
+            window.dispatchEvent(new Event("spa:load"));
         })
         .catch(() => {
             const loadingOverlay = document.getElementById("loading-overlay")
             loadingOverlay.classList.add("overlay-close")
         })
+
 }
 
 function initLoader() {

@@ -44,7 +44,6 @@ class Navbar extends HTMLElement {
 
         this.icon.style.transform = "translateY(1.25rem)"
 
-        setTimeout(this.onPathChange.bind(this), 50)
         window.addEventListener("scroll", this.onScroll.bind(this))
         window.addEventListener("spa:load", this.onPathChange.bind(this))
     }
@@ -84,7 +83,6 @@ class Navbar extends HTMLElement {
         const index = this.links.findIndex(linkEl => windowPathname.startsWith(linkEl.getAttribute("href")))
 
         if (index < 0) {
-
             this.indicator.style.transform = "translateX(0px)"
             this.indicator.style.maxWidth = "0px"
 

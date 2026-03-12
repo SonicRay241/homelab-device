@@ -1,3 +1,4 @@
+import log from "../logger";
 import type {
     InferSchema,
     OrderBy,
@@ -114,14 +115,14 @@ export function createORM<
 
         findOne<K extends keyof Tables>(
             table: K,
-            where: Where<Tables[K]>,
-            opts?: {
+            opts: {
+                where: Where<Tables[K]>,
                 orderBy?: OrderBy<Tables[K]>;
             }
         ): Tables[K] | null {
             const result = this.findMany(
                 table,
-                { where, limit: 1, ...opts }
+                { limit: 1, ...opts }
             );
 
             return result[0] ?? null;
@@ -159,9 +160,11 @@ export function createORM<
 
         delete<K extends keyof Tables>(
             table: K,
-            where: Where<Tables[K]>
+            opts: {
+                where: Where<Tables[K]>
+            }
         ) {
-            const w = buildWhere(where);
+            const w = buildWhere(opts.where);
 
             db.query(`
                 DELETE FROM "${String(table)}"

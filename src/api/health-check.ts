@@ -1,4 +1,4 @@
-import { orm } from "../..";
+import { orm } from "../db/schema";
 import { pingOnce, tailscaleConnected } from "../lib/analytics";
 
 export async function tailscaleHealthCheck() {
@@ -10,7 +10,9 @@ export async function tailscaleHealthCheck() {
 
 export async function getDeviceStatus(deviceId: number) {
     const row = orm.findOne("devices", {
-        id: deviceId
+        where: {
+            id: deviceId
+        }
     });
 
     if (!row) {

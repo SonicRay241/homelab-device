@@ -36,7 +36,10 @@ export function withLogging<T>(
 
     catch (err) {
       log(`${req.method}`.blue, `${pathname}`, "500".red);
-      return new Response(err as string)
+      const errlines = (err as string)
+      
+      log(errlines)
+      return new Response(err as string, { status: 500 });
     }
   };
 }

@@ -73,7 +73,7 @@ async function routerNavigate(event = null) {
     if (event) history.pushState({}, "", url)
     else history.replaceState({}, "", url)
 
-    document.getElementById(layoutTarget).innerHTML = null
+    // document.getElementById(layoutTarget).innerHTML = null
 
     const cachedPage = pageCache[pathname]
 

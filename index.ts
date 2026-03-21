@@ -14,15 +14,19 @@ Bun.serve({
 
   routes: {
     "/": () => Response.redirect("/dashboard", 301),
-    "/dashboard": withLogging(
-      () => safeBunFileResponse("./src/pages/index.html", PAGE_404)
-    ),
+    "/dashboard": withLogging(withAuth(
+      () => safeBunFileResponse("./src/pages/index.html", PAGE_404), { redirect: "/sign-in" }
+    )),
     "/wol": withLogging(withAuth(
       () => safeBunFileResponse("./src/pages/wol.html", PAGE_404), { redirect: "/sign-in" }
     )),
     "/proxy": withLogging(withAuth(
       () => safeBunFileResponse("./src/pages/proxy.html", PAGE_404), { redirect: "/sign-in" }
     )),
+    "/sign-in": withLogging(
+      () => safeBunFileResponse("./src/pages/sign-in.html", PAGE_404)
+    ),
+
 
     "/auth/sign-in": {
       POST: withLogging(handleSignIn)

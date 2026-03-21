@@ -8,24 +8,21 @@
 
     <!-- Preloading for better navigation -->
     <link rel="preload" href="/assets/css/main.css" as="style" />
-    <link rel="preload" href="/assets/css/pages/index.css" as="style" />
+    <link rel="preload" href="/assets/css/pages/sign-in.css" as="style" />
 
     <!-- Main Imports -->
     <link rel="stylesheet" href="/assets/css/main.css">
-    <link rel="stylesheet" href="/assets/css/pages/index.css">
+    <link rel="stylesheet" href="/assets/css/pages/sign-in.css">
     <script src="/assets/js/main.js"></script>
     <script src="/assets/js/router.js"></script>
     <script src="/assets/js/utils.js"></script>
     <script src="/assets/js/constants.js"></script>
 
     <script defer src="/components/main-content/main-content.js"></script>
-    <script defer src="/components/navbar/navbar.js"></script>
     <script defer src="/components/card/card.js"></script>
-    <script defer src="/components/progress-bar/bar.js"></script>
-    <script defer src="/components/usage-card/content.js"></script>
 </head>
 
-<body>
+<body id="body">
     <div id="loading-overlay">
         <noscript>
             <p>You must enable javascript to view this page.</p>
@@ -35,6 +32,13 @@
     <div id="loading-bar"></div>
 
     <main-content id="content">
+        <div class="content-center">
+            <card-ui>
+                <card-content>
+                    Lorem
+                </card-content>
+            </card-ui>
+        </div>
     </main-content>
 </body>
 

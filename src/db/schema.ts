@@ -20,7 +20,7 @@ export const orm = initDB({
     username: t.text({ notNull: true }),
     passwordHash: t.text({ notNull: true }),
   }),
-  session: defineTable({
+  sessions: defineTable({
     id: t.text({ primaryKey: true }),
     userId: t.text({ notNull: true }),
   })

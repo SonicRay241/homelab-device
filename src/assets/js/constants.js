@@ -6,4 +6,7 @@ preloads = {
     ],
     "/wol": [],
     "/proxy": [],
+    "/sign-in": [
+        "/components/card/card.css",
+    ]
 }

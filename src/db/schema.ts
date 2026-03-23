@@ -15,7 +15,7 @@ export const orm = initDB({
     memory: t.real({ notNull: true }),
     swap: t.real({ notNull: true }),
   }),
-  auth: defineTable({
+  users: defineTable({
     id: t.text({ primaryKey: true }),
     username: t.text({ notNull: true }),
     passwordHash: t.text({ notNull: true }),

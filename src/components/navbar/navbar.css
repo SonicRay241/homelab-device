@@ -23,6 +23,10 @@
     align-items: center;
 }
 
+.navbar-between {
+    justify-content: space-between;
+}
+
 .navbar-content>h1 {
     font-size: var(--text-lg);
     line-height: var(--text-lg--line-height);
@@ -70,6 +74,14 @@
     padding: 0;
     padding-top: 1rem;
     gap: 0.5rem;
+}
+
+.btn-sign-out {
+    width: fit-content !important;
+    padding: 0.5rem !important;
+    color: var(--destructive) !important;
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
 }
 
 #navbar-gap {

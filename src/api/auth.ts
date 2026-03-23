@@ -1,4 +1,6 @@
 import { orm } from "../db/schema";
+import log from "../lib/logger";
+import { parseBody } from "../lib/utils";
 
 export function signIn(username: string, password: string) {
   const user = orm.findOne("users", {
@@ -7,10 +9,8 @@ export function signIn(username: string, password: string) {
     },
   });
 
-  const passwordHash = Bun.password.hashSync(password);
-
-  if (!user || user.passwordHash !== passwordHash) {
-    return false;
+  if (!user || !Bun.password.verifySync(password, user.passwordHash)) {
+    return null;
   }
 
   const token = Bun.randomUUIDv7();
@@ -24,11 +24,21 @@ export function signIn(username: string, password: string) {
 }
 
 export function signOut(token: string) {
+  const session = orm.findOne("sessions", {
+    where: {
+      id: token
+    }
+  })
+
+  if (!session) return false
+
   orm.delete("sessions", {
     where: {
       id: token,
     },
   });
+
+  return true
 }
 
 export function getAuthUser(token: string) {
@@ -67,8 +77,10 @@ export function getAuthUser(token: string) {
 export function withAuth(
   handler: (
     req: Request,
-    user: { id: string; username: string; },
-    token: string
+    opts: {
+      user: { id: string; username: string; },
+      token: string
+    }
   ) => Response | Promise<Response>,
   opts?: {
     redirect?: string;
@@ -100,15 +112,15 @@ export function withAuth(
       });
     }
 
-    return handler(req, user, token);
+    return handler(req, { user, token });
   };
 }
 
 export async function handleSignIn(req: Request) {
-  const { username, password } = await req.json() as {
+  const { username, password } = await parseBody<{
     username: string;
     password: string;
-  };
+  }>(req)
   
   const token = signIn(username, password);
 
@@ -117,12 +129,45 @@ export async function handleSignIn(req: Request) {
   }
 
   const response = new Response(JSON.stringify({ success: true }), {
-    headers: { "Content-Type": "application/json" },
+    headers: {
+      "Content-Type": "application/json",
+      "Location": "/dashboard"
+    },
+    status: 302
   });
 
   response.headers.set(
     "Set-Cookie",
     `session=${token}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=${60 * 60 * 24 * 7}` 
+  );
+
+  return response;
+}
+
+export async function handleSignOut(
+  req: Request,
+  opts: {
+    user: {
+        id: string;
+        username: string;
+    };
+    token: string;
+}) {
+  const valid = signOut(opts.token)
+
+  if (!valid) return new Response("Invalid token", { status: 401 });
+
+  const response = new Response(JSON.stringify({ success: true }), {
+    headers: {
+      "Content-Type": "application/json",
+      "Location": "/sign-in"
+    },
+    status: 302
+  });
+
+  response.headers.set(
+    "Set-Cookie",
+    "session=; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=0"
   );
 
   return response;

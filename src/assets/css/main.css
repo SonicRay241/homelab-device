@@ -144,10 +144,10 @@ button {
 
 input[type="text"],
 input[type="email"],
+input[type="password"],
 select {
     width: 100%;
     box-sizing: border-box;
-    border-radius: 0;
     -webkit-box-sizing: border-box;
     -moz-box-sizing: border-box;
 }
@@ -167,7 +167,7 @@ select {
     --muted-foreground: oklch(0.6268 0 0);
     --accent: oklch(0.3211 0 0);
     --accent-foreground: oklch(0.8109 0 0);
-    --destructive: oklch(0.5940 0.0443 196.0233);
+    --destructive: oklch(59.835% 0.1752 24.07);
     --destructive-foreground: oklch(0.1797 0.0043 308.1928);
     --border: oklch(0.2520 0 0);
     --input: oklch(0.2520 0 0);
@@ -345,12 +345,13 @@ p {
     justify-content: center;
     align-items: center;
     gap: 0.25rem;
+    width: 100%;
 
     background: var(--primary);
     color: var(--primary-foreground);
-    border: 1px solid var(--muted-foreground);
+    border-radius: var(--radius-sm);
 
-    transition: background-color 100ms, color 100ms;
+    transition: all 100ms, color 100ms;
     cursor: pointer;
 
     padding: 0.75rem 1rem;
@@ -361,12 +362,11 @@ p {
 }
 
 .btn:hover {
-    background-color: var(--primary-foreground);
-    color: var(--primary);
+    filter: brightness(1.2);
 }
 
 .btn:active {
-    background-color: var(--muted);
+    filter: brightness(0.9);
 }
 
 .btn-outline {
@@ -498,6 +498,33 @@ main-content {
 .icon-container>svg {
     width: 1rem;
     height: 1rem;
+}
+
+.header {
+    font-size: var(--text-xl);
+    line-height: var(--text-xl--line-height);
+    font-weight: 600;
+    margin-bottom: 1.25rem;
+    color: var(--primary);
+}
+
+.text-box {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 0.5rem;
+    margin-top: 0.25rem;
+    background-color: var(--background);
+    color: var(--foreground);
+    margin-bottom: 1.25rem;
+}
+
+.text-box-label {
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+}
+
+.text-box:focus {
+    outline: none;
 }
 
 *:not(:defined) {

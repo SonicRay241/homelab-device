@@ -5,7 +5,7 @@ import { PAGE_404 } from "./src/lib/constants";
 import { wakeDevice } from "./src/api/wake";
 import { getDeviceStatus, tailscaleHealthCheck } from "./src/api/health-check";
 import { orm } from "./src/db/schema";
-import { handleSignIn, signOut, withAuth } from "./src/api/auth";
+import { handleSignIn, handleSignOut, signOut, withAuth } from "./src/api/auth";
 
 const PORT = 3000;
 
@@ -27,15 +27,11 @@ Bun.serve({
       () => safeBunFileResponse("./src/pages/sign-in.html", PAGE_404)
     ),
 
-
     "/auth/sign-in": {
       POST: withLogging(handleSignIn)
     },
     "/auth/sign-out": {
-      POST: withLogging(withAuth((req, user, token) => {
-        signOut(token)
-        return new Response(JSON.stringify({ success: true }), { status: 200 })
-      }))
+      POST: withLogging(withAuth(handleSignOut))
     },
     "/api/wake/:deviceId": {
       POST: withLogging(req => wakeDevice(+req.params.deviceId))
